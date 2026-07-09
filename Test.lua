@@ -1,0 +1,18 @@
+local P=game:GetService("Players");local R=game:GetService("RunService");local C=workspace.CurrentCamera;local L=P.LocalPlayer;local M=L:GetMouse();local cache={};local Ryzen={aim=true,flip=true,anti=true,ban=true,fov=120,range=5,force=75}
+hookmetamethod(game,"__namecall",function(s,...)if getnamecallmethod()=="Kick"then return nil end return ... end)
+setfflag("HumanoidParallelRemoveNoPhysics","True")
+game:GetService("TeleportService"):SetTeleportGui(nil)
+local function updESP(p)if not p.Character then return end local h=cache[p] or Instance.new("Highlight")if not cache[p]then h.Adornee=p.Character h.Parent=p.Character cache[p]=h end local role="Innocent"if p.Character:FindFirstChild("Murderer")then role="Murd"elseif p.Character:FindFirstChild("Sheriff")then role="Sher"end local cols={Murd=Color3.new(1,0.15,0.15),Sher=Color3.new(0.15,0.4,1),Innocent=Color3.new(0.15,1,0.3)}h.FillColor=cols[role]h.OutlineColor=Color3.new(1,1,1)h.Enabled=true end
+P.PlayerAdded:Connect(function(p)p.CharacterAdded:Connect(function()updESP(p)end)end)
+for _,p in pairs(P:GetPlayers())do if p~=L then p.CharacterAdded:Connect(function()updESP(p)end)end end
+R.RenderStepped:Connect(function()if not Ryzen.aim then return end local best,bDist=nil,Ryzen.fov for _,p in pairs(P:GetPlayers())do if p~=L and p.Character and p.Character:FindFirstChild("Head")then local pos,on=C:WorldToScreenPoint(p.Character.Head.Position)if on then local d=(Vector2.new(pos.X,pos.Y)-Vector2.new(M.X,M.Y)).Magnitude if d<bDist then bDist=d best=p end end end end if best and best.Character and best.Character:FindFirstChild("Head")then local h=best.Character.Head C.CFrame=C.CFrame:Lerp(CFrame.lookAt(C.CFrame.Position,h.Position+h.CFrame.LookVector*2),0.3)end end)
+local function flipChar(c)local r=c:FindFirstChild("HumanoidRootPart")if r then r.Velocity=Vector3.new(0,Ryzen.force*12,0)r.CFrame=r.CFrame*CFrame.Angles(math.rad(180),0,0)end end
+R.Heartbeat:Connect(function()if not Ryzen.flip then return end local my=L.Character and L.Character:FindFirstChild("HumanoidRootPart")if not my then return end for _,p in pairs(P:GetPlayers())do if p~=L then local tr=p.Character and p.Character:FindFirstChild("HumanoidRootPart")if tr and(my.Position-tr.Position).Magnitude<Ryzen.range then flipChar(p.Character)end end end end)
+local cooldown=0
+R.Heartbeat:Connect(function()if not Ryzen.anti then return end local c=L.Character if not c then return end local h=c:FindFirstChild("HumanoidRootPart")if h and h.Velocity.Y>50 and h.Velocity.Y<200 and tick()-cooldown>0.5 then h.Velocity=Vector3.new(0,0,0)cooldown=tick()end end)
+local g=Instance.new("ScreenGui")g.Parent=L:WaitForChild("PlayerGui")
+local f=Instance.new("Frame")f.Size=UDim2.new(0,160,0,180)f.Position=UDim2.new(0,10,0,10)f.BackgroundColor3=Color3.new(0.05,0.05,0.1)f.BackgroundTransparency=0.2f.BorderSizePixel=0f.Parent=g
+local t=Instance.new("TextLabel")t.Size=UDim2.new(1,0,0,28)t.BackgroundTransparency=1t.Text="RYZEN Δ"t.TextColor3=Color3.new(0,1,1)t.TextScaled=true t.Font=Enum.Font.GothamBold t.Parent=f
+local function btn(name,y,cb)local b=Instance.new("TextButton")b.Size=UDim2.new(0.9,0,0,28)b.Position=UDim2.new(0.05,0,0,y)b.BackgroundColor3=Color3.new(0.15,0.15,0.2)b.Text="⚡ "..name.." [ON]"b.TextColor3=Color3.new(1,1,1)b.TextScaled=true b.Font=Enum.Font.Gotham b.Parent=f local s=true b.MouseButton1Click:Connect(function()s=not s cb(s)b.Text="⚡ "..name..(s and" [ON]"or" [OFF]")b.BackgroundColor3=s and Color3.new(0.15,0.15,0.2)or Color3.new(0.3,0.05,0.05)end)end
+btn("Aim",32,function(s)Ryzen.aim=s end)btn("Flip",68,function(s)Ryzen.flip=s end)btn("Anti-Flip",104,function(s)Ryzen.anti=s end)btn("Anti-Ban",140,function(s)Ryzen.ban=s end)
+print("Ryzen Delta Loaded")
